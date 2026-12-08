@@ -1,18 +1,18 @@
-{ config, pkgs, lib, ... }:
+{ pkgs, lib, ... }:
 
 {
   programs.starship = {
 			enable = true;
 			enableZshIntegration = true;
 			settings = lib.recursiveUpdate
-				(builtins.fromTOML
+				(fromTOML
 					(builtins.readFile "${pkgs.starship}/share/starship/presets/catppuccin-powerline.toml"
 				))
 				{
 				format = lib.concatStrings [
-				"[](red)"
+				"╭─[](red)"
 				"$os"
-				"$username"
+				# "$username"
 				"[](bg:peach fg:red)"
 				"$directory"
 				"[](bg:yellow fg:peach)"
@@ -34,8 +34,9 @@
 				"[ ](fg:lavender)"
 				"$cmd_duration"
 				"$line_break"
-				"$character"
+        "╰─$character"
 				];
+        line_break = "disabled = false";
 
 				};
 		};

@@ -1,9 +1,11 @@
 { pkgs, self, username, ...}:
-
+let
+  terminal-browser = pkgs.callPackage ../../pkgs/terminal-browser.nix { };
+in
 {
 
   system.primaryUser = username;
-  programs.zsh.enable = true;
+
 
   users.users.andreasfosshaug = {
       name = username;
@@ -29,7 +31,7 @@
     ];
 
     casks = [
-      "emacs"
+      "emacs-app"
       "actual"
       "android-studio"
       "anki"
@@ -43,7 +45,6 @@
       "draw-things"
       "espanso"
       "figma"
-      "geogebra"
       "ghostty"
       "google-gemini"
       "grandperspective"
@@ -74,14 +75,18 @@
       "vorssaint"
       "webstorm"
       "wireshark-app"
-      "handbrake"
+      "handbrake-app"
       "xquartz"
       "zed"
       "zen"
       "logi-options+"
       "microsoft-outlook"
+      "microsoft-powerpoint"
+      "microsoft-teams"
       "mlx-serve"
-      "docker"
+      "docker-desktop"
+      "hermes-desktop"
+      "sabnzbd"
     ];
     brews = [
     ];
@@ -93,6 +98,8 @@
     pkgs.moonlight
     pkgs.nixd
     pkgs.nil
+    terminal-browser
+    pkgs.viu 
   ];
 
   nix.settings.experimental-features = "nix-command flakes";

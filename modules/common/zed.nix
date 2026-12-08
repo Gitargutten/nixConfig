@@ -1,6 +1,8 @@
 
 { pkgs, lib, config, ... }:
-
+let
+  flakePath = "path:${config.home.homeDirectory}/.config/home-manager";
+in
 {
   age.secrets."zed-sanity-mcp" = {
     file = ../../secrets/zed-sanity-mcp.age;
@@ -13,7 +15,7 @@
         set -a
         source "${config.age.secrets."zed-sanity-mcp".path}"
         set +a
-        ${lib.optionalString pkgs.stdenv.isDarwin ''
+        ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
           launchctl setenv SANITY_MCP_TOKEN "$SANITY_MCP_TOKEN"
         ''}
       fi
@@ -29,6 +31,8 @@
       "catppuccin-icons"
       "nix"
       "astro"
+      "lua"
+      "scheme"
     ];
 
     userSettings = {
@@ -53,6 +57,13 @@
           binary = {
             path = "direnv";
             arguments = [ "exec" "." "ruff" "server" ];
+          };
+        };
+        nixd = {
+          settings = {
+            nixpkgs = {
+              expr = "import (builtins.getFlake \"${flakePath}\").inputs.nixpkgs { }";
+            };
           };
         };
       };
@@ -250,6 +261,12 @@
             "source.fixAll.ruff" = true;
           };
         };
+        Nix = {
+          language_servers = ["nixd" "!nil"];
+        };
+        Lua = {
+          language_servers = ["lua-language-server"];
+        };
       };
 
       vim_mode = true;
@@ -284,4 +301,284 @@
       };
     };
   };
+  home.file."Library/Application Support/Zed/extensions/installed/nix/languages/nix/injections.scm" = {
+      force = true;
+      text = /* scheme */  ''
+        ((comment) @content
+          (#set! injection.language "comment"))
+
+        (binding
+          attrpath: (attrpath
+            (identifier) @_path)
+          expression: [
+            (string_expression
+              ((string_fragment) @content
+                (#set! language "bash")))
+            (indented_string_expression
+              ((string_fragment) @content
+                (#set! language "bash")))
+          ]
+          (#match? @_path "(^\\w+(Phase|Hook|Check)|(pre|post)[A-Z]\\w+|script)$"))
+
+        ((comment) @_comment
+          .
+          (indented_string_expression
+            (string_fragment) @content)
+          (#match? @_comment "^/\\*\\s*[Ll][Uu][Aa]\\s*\\*/$")
+          (#set! language "lua")
+          (#set! combined))
+
+        ; Match attributes ending in Lua (e.g., initLua, extraLua)
+        (binding
+          attrpath: (attrpath
+            (identifier) @_path)
+          expression: [
+            (string_expression
+              ((string_fragment) @content
+                (#set! language "lua")))
+            (indented_string_expression
+              ((string_fragment) @content
+                (#set! language "lua")))
+          ]
+          (#match? @_path "(^lua$|Lua$)")
+          (#set! combined))
+
+        ((comment) @_comment
+          .
+          (indented_string_expression
+            (string_fragment) @content)
+          (#match? @_comment "^/\\*\\s*([Ss]cheme|[Ss]cm)\\s*\\*/$")
+          (#set! language "scheme")
+          (#set! combined))
+      '';
+    };
+
+#     home.file.".local/share/zed-dev-extensions/nix/languages/nix/injections.scm".text = ''
+#       ((comment) @content
+#         (#set! injection.language "comment"))
+#
+#       ((comment) @_comment
+#         .
+#         (indented_string_expression
+#           (string_fragment) @content)
+#         (#match? @_comment "^/\\*\\s*[Ll][Uu][Aa]\\s*\\*/$")
+#         (#set! language "lua")
+#         (#set! combined))
+#
+#       ; Match attributes ending in Lua (e.g. initLua, extraLua)
+#       (binding
+#         attrpath: (attrpath
+#           (identifier) @_path)
+#         expression: [
+#           (string_expression
+#             ((string_fragment) @content
+#               (#set! language "lua")))
+#           (indented_string_expression
+#             ((string_fragment) @content
+#               (#set! language "lua")))
+#         ]
+#         (#match? @_path "(^lua$|Lua$)")
+#         (#set! combined))
+#
+#       ((comment) @_comment
+#         .
+#         (indented_string_expression
+#           (string_fragment) @content)
+#         (#match? @_comment "^/\\*\\s*([Ss]cheme|[Ss]cm)\\s*\\*/$")
+#         (#set! language "scheme")
+#         (#set! combined))
+#     '';
+
+#   xdg.configFile."zed/languages/nix/injections.scm".text = /* scheme */ ''
+#     ((comment) @content
+#       (#set! injection.language "comment"))
+#
+#     (apply_expression
+#       function: (_) @_func
+#       argument: [
+#         (string_expression
+#           ((string_fragment) @content
+#             (#set! language "regex")))
+#         (indented_string_expression
+#           ((string_fragment) @content
+#             (#set! language "regex")))
+#       ]
+#       (#match? @_func "(^|\\.)match$")
+#       (#set! combined))
+#
+#     (binding
+#       attrpath: (attrpath
+#         (identifier) @_path)
+#       expression: [
+#         (string_expression
+#           ((string_fragment) @content
+#             (#set! language "bash")))
+#         (indented_string_expression
+#           ((string_fragment) @content
+#             (#set! language "bash")))
+#       ]
+#       (#match? @_path "(^\\w+(Phase|Hook|Check)|(pre|post)[A-Z]\\w+|script)$"))
+#
+#     (apply_expression
+#       function: (_) @_func
+#       argument: (_
+#         (_)*
+#         (_
+#           (_)*
+#           (binding
+#             attrpath: (attrpath
+#               (identifier) @_path)
+#             expression: [
+#               (string_expression
+#                 ((string_fragment) @content
+#                   (#set! language "bash")))
+#               (indented_string_expression
+#                 ((string_fragment) @content
+#                   (#set! language "bash")))
+#             ])))
+#       (#match? @_func "(^|\\.)writeShellApplication$")
+#       (#match? @_path "^text$")
+#       (#set! combined))
+#
+#     (apply_expression
+#       function: (apply_expression
+#         function: (apply_expression
+#           function: (_) @_func))
+#       argument: [
+#         (string_expression
+#           ((string_fragment) @content
+#             (#set! language "bash")))
+#         (indented_string_expression
+#           ((string_fragment) @content
+#             (#set! language "bash")))
+#       ]
+#       (#match? @_func "(^|\\.)runCommand((No)?CC)?(Local)?$")
+#       (#set! combined))
+#
+#     ((apply_expression
+#       function: (apply_expression
+#         function: (_) @_func)
+#       argument: [
+#         (string_expression
+#           ((string_fragment) @content
+#             (#set! language "bash")))
+#         (indented_string_expression
+#           ((string_fragment) @content
+#             (#set! language "bash")))
+#       ])
+#       (#match? @_func "(^|\\.)write(Bash|Dash|ShellScript)(Bin)?$")
+#       (#set! combined))
+#
+#     ((apply_expression
+#       function: (apply_expression
+#         function: (_) @_func)
+#       argument: [
+#         (string_expression
+#           ((string_fragment) @content
+#             (#set! language "fish")))
+#         (indented_string_expression
+#           ((string_fragment) @content
+#             (#set! language "fish")))
+#       ])
+#       (#match? @_func "(^|\\.)writeFish(Bin)?$")
+#       (#set! combined))
+#
+#     ((apply_expression
+#       function: (apply_expression
+#         function: (apply_expression
+#           function: (_) @_func))
+#       argument: [
+#         (string_expression
+#           ((string_fragment) @content
+#             (#set! language "haskell")))
+#         (indented_string_expression
+#           ((string_fragment) @content
+#             (#set! language "haskell")))
+#       ])
+#       (#match? @_func "(^|\\.)writeHaskell(Bin)?$")
+#       (#set! combined))
+#
+#     ((apply_expression
+#       function: (apply_expression
+#         function: (apply_expression
+#           function: (_) @_func))
+#       argument: [
+#         (string_expression
+#           ((string_fragment) @content
+#             (#set! language "javascript")))
+#         (indented_string_expression
+#           ((string_fragment) @content
+#             (#set! language "javascript")))
+#       ])
+#       (#match? @_func "(^|\\.)writeJS(Bin)?$")
+#       (#set! combined))
+#
+#     ((apply_expression
+#       function: (apply_expression
+#         function: (apply_expression
+#           function: (_) @_func))
+#       argument: [
+#         (string_expression
+#           ((string_fragment) @content
+#             (#set! language "perl")))
+#         (indented_string_expression
+#           ((string_fragment) @content
+#             (#set! language "perl")))
+#       ])
+#       (#match? @_func "(^|\\.)writePerl(Bin)?$")
+#       (#set! combined))
+#
+#     ((apply_expression
+#       function: (apply_expression
+#         function: (apply_expression
+#           function: (_) @_func))
+#       argument: [
+#         (string_expression
+#           ((string_fragment) @content
+#             (#set! language "python")))
+#         (indented_string_expression
+#           ((string_fragment) @content
+#             (#set! language "python")))
+#       ])
+#       (#match? @_func "(^|\\.)write(PyPy|Python)[23](Bin)?$")
+#       (#set! combined))
+#
+#     ((apply_expression
+#       function: (apply_expression
+#         function: (apply_expression
+#           function: (_) @_func))
+#       argument: [
+#         (string_expression
+#           ((string_fragment) @content
+#             (#set! language "rust")))
+#         (indented_string_expression
+#           ((string_fragment) @content
+#             (#set! language "rust")))
+#       ])
+#       (#match? @_func "(^|\\.)writeRust(Bin)?$")
+#       (#set! combined))
+#       ((comment) @_comment
+#         .
+#         (indented_string_expression
+#           (string_fragment) @content)
+#         (#match? @_comment "^/\\*\\s*lua\\s*\\*/$")
+#         (#set! language "lua")
+#         (#set! combined))
+#
+#       ; Also automatically inject Lua into attributes ending in "Lua" (e.g., initLua, extraLua)
+#       (binding
+#         attrpath: (attrpath
+#           (identifier) @_path)
+#         expression: [
+#           (string_expression
+#             ((string_fragment) @content
+#               (#set! language "lua")))
+#           (indented_string_expression
+#             ((string_fragment) @content
+#               (#set! language "lua")))
+#         ]
+#         (#match? @_path "(^lua$|Lua$)")
+#         (#set! combined))
+#
+#   '';
 }

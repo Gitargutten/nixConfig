@@ -54,10 +54,9 @@
           export GBM_BACKENDS_PATH="${pkgs.mesa}/lib/gbm:/run/opengl-driver/lib/gbm"
           export LIBGL_DRIVERS_PATH="${pkgs.mesa}/lib/dri:/run/opengl-driver/lib/dri"
           export __EGL_VENDOR_LIBRARY_DIRS="${pkgs.mesa}/share/glvnd/egl_vendor.d:/run/opengl-driver/share/glvnd/egl_vendor.d"
-          export MESA_LOADER_DRIVER_OVERRIDE=nouveau
-          export GALLIUM_DRIVER=nouveau
-          export RUST_LOG="niri=debug,smithay=debug"
-	  /run/wrappers/bin/sunshine &
+          export LIBVA_DRIVER_NAME=radeonsi
+
+          /run/wrappers/bin/sunshine &
           exec ${pkgs.dbus}/bin/dbus-run-session ${pkgs.niri}/bin/niri --session > /tmp/niri.log 2>&1
         ''}";
         user = "andreas";

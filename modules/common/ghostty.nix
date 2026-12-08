@@ -1,9 +1,10 @@
-{ pkgs, lib, config, ... }:
+{ pkgs, ... }:
 
 {
   programs.ghostty = {
     enable = true;
 
+    # Installed through HomeBrew on macOS, so avoid installing it here.
     package = if pkgs.stdenv.hostPlatform.isDarwin then null else pkgs.ghostty;
 
     settings = {
@@ -11,18 +12,21 @@
       font-size = 13;
       theme = "Catppuccin Latte";
 
-      macos-option-as-alt = true;
-      window-decoration = false;
+      macos-option-as-alt = false;
+      window-decoration = true;
 
-      window-padding-x = 16;
+      window-padding-x = 8;
       window-padding-balance = true;
+
+      cursor-style = "block";
+      custom-shader = "shaders/lantern-cursor.glsl";
+
     };
   };
-
-  home.file = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
-      "Library/Application Support/com.mitchellh.ghostty/config" = {
-        force = true;
-        source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.config/ghostty/config";
-      };
-    };
+  xdg.configFile."ghostty/shaders".source = pkgs.fetchFromGitHub {
+    owner = "AlexArrufat";
+    repo = "ghostty-lantern-cursor";
+    rev = "main";
+    hash = "sha256-sBYhl6e9O8H/fNkm3G8DgASthDT3CphDMXVv193LdjU=";
+  };
 }
