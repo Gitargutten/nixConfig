@@ -7,6 +7,8 @@
     autosuggestion.enable = true;
     syntaxHighlighting.enable = true;
 
+    setOptions = [ "vi" ];
+
     history = {
       size = 10000;
       save = 10000;
@@ -27,13 +29,13 @@
 
   home.packages = with pkgs; [
     fzf
-    pkgs.neo-cowsay
-    pkgs.docker
-    pkgs.neovim
-    pkgs.nmap
-    pkgs.sl
-    pkgs.tldr
-    pkgs.tree
-    pkgs.wget
+    neo-cowsay
+    docker
+    nmap
+    sl
+    tldr
+    tree
+    speedtest-cli
+    wget
   ];
 }
