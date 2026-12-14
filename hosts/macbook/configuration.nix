@@ -99,7 +99,7 @@ in
     pkgs.nixd
     pkgs.nil
     terminal-browser
-    pkgs.viu 
+    pkgs.viu
   ];
 
   nix.settings.experimental-features = "nix-command flakes";
