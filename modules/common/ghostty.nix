@@ -27,6 +27,6 @@
     owner = "AlexArrufat";
     repo = "ghostty-lantern-cursor";
     rev = "main";
-    hash = "sha256-sBYhl6e9O8H/fNkm3G8DgASthDT3CphDMXVv193LdjU=";
+    hash = "sha256-JGgJ9yGFYg5SRf9XpU31Aha4CtRhZXPKRGqGywIcLs0=";
   };
 }
